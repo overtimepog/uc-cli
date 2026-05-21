@@ -11,6 +11,7 @@ _scraper_session = None
 def _get_session():
     """Return a cloudscraper session, creating it on first call.
 
+    Loads saved cookies for authenticated sessions.
     Falls back to plain requests if cloudscraper is not installed.
     """
     global _scraper_session
@@ -24,7 +25,6 @@ def _get_session():
         )
     except ImportError:
         import requests
-        from requests.adapters import HTTPAdapter
 
         _scraper_session = requests.Session()
         _scraper_session.headers.update({
@@ -36,7 +36,18 @@ def _get_session():
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9",
         })
+
+    # Auto-load saved cookies
+    from .auth import load_cookies
+    load_cookies(_scraper_session)
+
     return _scraper_session
+
+
+def _reset_session():
+    """Reset the global session (for logout)."""
+    global _scraper_session
+    _scraper_session = None
 
 
 def fetch_page(url: str) -> str:

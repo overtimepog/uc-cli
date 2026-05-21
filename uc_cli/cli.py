@@ -226,6 +226,61 @@ def search(query):
     click.echo()
 
 
+# ---------------------------------------------------------------------------
+# Auth commands
+# ---------------------------------------------------------------------------
+
+
+@cli.command()
+@click.option("--username", "-u", prompt=True, help="UC username")
+@click.option("--password", "-p", prompt=True, hide_input=True, help="UC password")
+def login(username, password):
+    """Log into unknowncheats.me. Session persists across CLI invocations."""
+    from . import auth
+
+    click.echo("Logging in...")
+    try:
+        success = auth.login(username, password)
+    except Exception as e:
+        click.secho(f"Login error: {e}", fg="red")
+        return
+
+    if success:
+        click.secho(f"Logged in as {username}.", fg="green")
+    else:
+        click.secho("Login failed. Check username/password.", fg="red")
+
+
+@cli.command()
+def logout():
+    """Log out and clear saved session."""
+    from . import auth
+
+    auth.logout()
+    click.secho("Logged out.", fg="yellow")
+
+
+@cli.command()
+def whoami():
+    """Check login status and show current user."""
+    from . import auth
+
+    try:
+        html = scraper.fetch_page("index.php")
+    except Exception as e:
+        click.secho(f"Error: {e}", fg="red")
+        return
+
+    if auth.is_logged_in(html):
+        username = auth.extract_username(html)
+        if username:
+            click.secho(f"Logged in as {username}", fg="green")
+        else:
+            click.secho("Logged in (username not detected)", fg="green")
+    else:
+        click.secho("Not logged in.", fg="yellow")
+
+
 def main():
     """Entry point."""
     cli(prog_name="uc")
