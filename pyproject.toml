@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uc-cli"
+version = "0.1.0"
+description = "Terminal client for unknowncheats.me — browse forums, threads, and search"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "truen" }]
+keywords = ["unknowncheats", "cli", "forum", "terminal"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content :: Forum",
+]
+
+dependencies = [
+    "requests>=2.25",
+    "beautifulsoup4>=4.9",
+    "lxml>=4.6",
+    "click>=8.0",
+    "cloudscraper>=1.2",
+]
+
+[project.scripts]
+uc = "uc_cli.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["uc_cli*"]
